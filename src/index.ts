@@ -1,10 +1,16 @@
+import "dotenv/config";
+import { loadConfig } from "./config.js";
 import { parseArchive } from "./parser.js";
+import { analyseTweets } from "./analyser.js";
 
-const tweets = await parseArchive("data/tweets.js");
-console.log(`Parsed ${tweets.length} tweets:`);
-tweets.forEach(t => {
-    console.log(` [${t.id}] ${t.text.slice(0, 50)}...`);
-    console.log(` Likes: ${t.likeCount} | Retweets: ${t.retweetCount}`);
-    console.log(` Date: ${t.createdAt.toDateString()}`);
-    console.log();
+const config = await loadConfig("config.json");
+const tweets = await parseArchive(config.archivePath);
+
+console.log(`Loaded ${tweets.length} tweets\n`);
+
+const results = await analyseTweets(tweets, config);
+
+results.forEach((r) => {
+  console.log(`[${r.verdict.toUpperCase()}] ${r.tweet.text.slice(0, 60)}`);
+  console.log(`  Reason: ${r.reason}\n`);
 });
